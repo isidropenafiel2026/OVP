@@ -226,3 +226,21 @@ footer{text-align:center;padding:25px;color:#8092a2;font-size:11px;}
   background: #fee2e2;
   transform: scale(1.1);
 }
+/* Estilos para la nueva columna de selección */
+.table-head input[type="text"] {
+  min-width: 250px;
+}
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--green);
+}
+
+/* Ocultar elementos al imprimir/exportar */
+body.exporting .actions,
+body.exporting .table-head input,
+body.exporting #selectAllCheckbox,
+body.exporting .btn-delete {
+  display: none !important;
+}
