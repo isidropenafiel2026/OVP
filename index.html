@@ -12,6 +12,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- NUEVA LIBRERÍA PARA EL PDF TIPO CANVA -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 
@@ -281,23 +283,42 @@
       <article class="panel"><h2>Distribución por áreas</h2><div class="chart-wrap"><canvas id="adminChart"></canvas></div></article>
       <article class="panel"><h2>Participación</h2><div class="chart-wrap"><canvas id="adminDoughnut"></canvas></div></article>
     </div>
-    <article class="panel">
-      <div class="table-head">
-        <div><h2>Resultados de estudiantes</h2><p class="muted">Información de los registros guardados en Firestore.</p></div>
-        <input id="searchStudent" placeholder="Buscar por nombre o correo...">
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th>Estudiante</th><th>Correo</th><th>Área principal</th><th>Puntaje</th><th>Test personal</th><th>Fecha</th></tr></thead>
-          <tbody id="resultsTable"><tr><td colspan="6">Cargando información...</td></tr></tbody>
-        </table>
-      </div>
-      <div class="actions">
-        <button id="exportExcel" class="btn-primary">Exportar Excel</button>
-        <button id="exportAdminPdf" class="btn-secondary">Informe institucional PDF</button>
-        <button id="refreshAdmin" class="btn-ghost">↻ Actualizar</button>
-      </div>
-    </article>
+    <!-- En tu index.html, busca la sección <article class="panel"> del admin y cambia el table-head y la tabla por esto: -->
+<article class="panel" id="dashboardToPrint">
+  <div class="table-head">
+    <div>
+      <h2>Resultados de estudiantes</h2>
+      <p class="muted">Información de los registros guardados en Firestore.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <input id="searchStudent" placeholder="Buscar por nombre o correo...">
+      <button id="deleteSelectedBtn" class="btn-secondary" style="color:#b42318; border:1px solid #fecdcd; background:#fff0f0; display:none;">
+        🗑️ Eliminar seleccionados
+      </button>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 40px; text-align: center;"><input type="checkbox" id="selectAllCheckbox"></th>
+          <th>Estudiante</th>
+          <th>Correo</th>
+          <th>Área principal</th>
+          <th>Puntaje</th>
+          <th>Test personal</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody id="resultsTable"><tr><td colspan="7">Cargando información...</td></tr></tbody>
+    </table>
+  </div>
+  <div class="actions">
+    <button id="exportExcel" class="btn-primary">Exportar Excel</button>
+    <button id="exportAdminPdf" class="btn-secondary">Informe institucional PDF</button>
+    <button id="refreshAdmin" class="btn-ghost">↻ Actualizar</button>
+  </div>
+</article>
     <p id="adminMessage" class="message"></p>
   </section>
 </main>
