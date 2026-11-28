@@ -65,14 +65,14 @@ function setMode(next) {
   mode = next;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
   $('nameField').classList.toggle('hidden', mode !== 'register');
+  $('parallelField').classList.toggle('hidden', mode !== 'register'); // 👈 Mostrar/Ocultar paralelo
   $('accessRole').disabled = mode === 'register';
   if (mode === 'register') $('accessRole').value = 'estudiante';
   $('authTitle').textContent = mode === 'register' ? 'Crea tu cuenta' : 'Bienvenido/a';
-  $('authSubtitle').textContent = mode === 'register' ? 'Regístrate para iniciar.' : 'Ingresa para comenzar.';
+  $('authSubtitle').textContent = mode === 'register' ? 'Regístrate para iniciar tu proceso.' : 'Ingresa para comenzar.';
   $('authSubmit').textContent = mode === 'register' ? 'Crear mi cuenta →' : 'Ingresar →';
   authMsg('');
 }
-document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
 const PROGRESS_KEY = uid => `ueproma_progress_${uid}`;
 function saveLocalProgress() { if (!currentUser) return; try { localStorage.setItem(PROGRESS_KEY(currentUser.uid), JSON.stringify({ answers, current, personalityAnswers, currentPersonality: current, updatedAt: new Date().toISOString() })); } catch (e) {} }
@@ -97,10 +97,23 @@ $('authForm').addEventListener('submit', async e => {
     if (mode === 'register') {
       if (requested !== 'estudiante') throw new Error('El registro público es solo para estudiantes.');
       const name = $('fullName').value.trim();
+      const parallel = $('studentParallel').value; // 👈 Capturamos el paralelo
+      
       if (name.length < 4) throw new Error('Escribe tu nombre completo.');
+      
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(cred.user, { displayName: name });
-      await setDoc(doc(db, 'users', cred.user.uid), { uid: cred.user.uid, displayName: name, email, role: 'estudiante', createdAt: serverTimestamp() });
+      
+      // 👇 Guardamos el paralelo en Firestore
+      await setDoc(doc(db, 'users', cred.user.uid), { 
+        uid: cred.user.uid, 
+        displayName: name, 
+        email, 
+        parallel: parallel, // 👈 Nuevo campo guardado
+        role: 'estudiante', 
+        createdAt: serverTimestamp() 
+      });
+      
       await enter(cred.user, 'estudiante');
     } else {
       const cred = await signInWithEmailAndPassword(auth, email, password);
@@ -123,6 +136,7 @@ onAuthStateChanged(auth, async user => {
   if (!user) { currentUser = null; currentRole = null; showView('authView'); return; }
   try { await enter(user); } catch (e) { authMsg(friendlyError(e)); await signOut(auth); }
 });
+
 $('logoutBtn').addEventListener('click', () => signOut(auth));
 
 $('startQuiz').addEventListener('click', () => {
@@ -214,13 +228,127 @@ function pdfHeader(pdf, title) {
   pdf.setFont('helvetica', 'bold'); pdf.setFontSize(17); pdf.text('UEPROMA | PROYÉCTATE', 14, 16);
   pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10); pdf.text(title, 14, 26); pdf.setTextColor(25, 48, 61);
 }
-$('downloadStudentPdf').addEventListener('click', () => {
-  const { jsPDF } = window.jspdf; const pdf = new jsPDF(); const name = currentUser.displayName || 'Estudiante'; const date = new Date().toLocaleDateString('es-EC');
-  pdfHeader(pdf, 'INFORME PERSONAL DE INTERESES VOCACIONALES'); pdf.setFontSize(11);
-  pdf.text('Estudiante: ' + name, 14, 50); pdf.text('Fecha: ' + date, 14, 58); pdf.setFont('helvetica', 'bold'); pdf.text('Resultados', 14, 72); let y = 82; pdf.setFont('helvetica', 'normal');
-  finalScores.forEach(a => { pdf.text(a.name, 14, y); pdf.text(a.score + '/16', 190, y, { align: 'right' }); pdf.line(14, y + 2, 192, y + 2); y += 10; });
-  pdf.save('UEPROMA_Informe.pdf');
+$('downloadStudentPdf').addEventListener('click', async () => {
+  toast('Generando Carta de Aceptación...');
+  
+  try {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF(); // Hoja A4 Vertical
+    const name = currentUser.displayName || 'Estudiante';
+    const date = new Date().toLocaleDateString('es-EC');
+    
+    // Obtener el paralelo del estudiante (si no lo tiene, ponemos uno por defecto)
+    let parallel = "3ro BGU A"; 
+    try {
+      const snap = await getDoc(doc(db, 'users', currentUser.uid));
+      if (snap.exists() && snap.data().parallel) {
+        parallel = snap.data().parallel;
+      }
+    } catch(e) { console.log("No se pudo leer el paralelo"); }
+
+    // ==========================================
+    // ENCABEZADO INSTITUCIONAL (Membrete)
+    // ==========================================
+    pdf.setFillColor(8, 47, 73); // Azul oscuro
+    pdf.rect(0, 0, 210, 35, 'F');
+    
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(16);
+    pdf.text('UNIDAD EDUCATIVA "PROVINCIA DE MANABÍ"', 105, 15, { align: 'center' });
+    
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
+    pdf.text('Puerto López - Manabí - Ecuador', 105, 22, { align: 'center' });
+    pdf.text('Código AMIE: 13H00000 | Año Lectivo: ' + new Date().getFullYear(), 105, 28, { align: 'center' });
+
+    // ==========================================
+    // TÍTULO DEL DOCUMENTO
+    // ==========================================
+    pdf.setTextColor(23, 43, 69);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(18);
+    pdf.text('CARTA DE ACEPTACIÓN Y ORIENTACIÓN VOCACIONAL', 105, 55, { align: 'center' });
+    
+    pdf.setDrawColor(21, 153, 71); // Línea verde
+    pdf.setLineWidth(1);
+    pdf.line(40, 60, 170, 60);
+
+    // ==========================================
+    // CUERPO DEL TEXTO FORMAL
+    // ==========================================
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(11);
+    pdf.setTextColor(50, 50, 50);
+    
+    pdf.text('Puerto López, ' + date, 20, 75);
+    
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('A QUIEN CORRESPONDA:', 20, 85);
+    
+    pdf.setFont('helvetica', 'normal');
+    const texto1 = `Por medio de la presente, la Unidad Educativa "Provincia de Manabí" hace constar que el/la estudiante ${name.toUpperCase()}, perteneciente al paralelo ${parallel}, ha completado satisfactoriamente el proceso de Orientación Vocacional y Autoconocimiento en nuestra plataforma digital "UEPROMA - Proyéctate".`;
+    pdf.text(pdf.splitTextToSize(texto1, 170), 20, 95);
+
+    const texto2 = `Tras el análisis de sus intereses, se ha determinado que sus principales áreas de afinidad son:`;
+    pdf.text(pdf.splitTextToSize(texto2, 170), 20, 115);
+
+    // ==========================================
+    // RECUADRO DE RESULTADOS
+    // ==========================================
+    pdf.setFillColor(241, 246, 252);
+    pdf.roundedRect(20, 122, 170, 25, 3, 3, 'F');
+    
+    pdf.setFont('helvetica', 'bold');
+    pdf.setTextColor(8, 47, 73);
+    pdf.text('1ra Área: ' + finalScores[0].name + ' (' + finalScores[0].score + '/16)', 25, 132);
+    pdf.text('2da Área: ' + finalScores[1].name + ' (' + finalScores[1].score + '/16)', 25, 140);
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(50, 50, 50);
+    const texto3 = `Con base en estos resultados, se le invita a explorar las Figuras Profesionales (FIP) afines a su perfil, tales como: ${[...new Set([...finalScores[0].fips, ...finalScores[1].fips])].slice(0, 3).join(', ')}.`;
+    pdf.text(pdf.splitTextToSize(texto3, 170), 20, 158);
+
+    const texto4 = `Esta carta certifica la participación del estudiante en el proceso, más no constituye una asignación automática de cupo. Se recomienda el acompañamiento familiar y del DECE para la toma de decisiones futuras.`;
+    pdf.text(pdf.splitTextToSize(texto4, 170), 20, 172);
+
+    // ==========================================
+    // FIRMAS
+    // ==========================================
+    // Firma Rector
+    pdf.setDrawColor(0, 0, 0);
+    pdf.setLineWidth(0.5);
+    pdf.line(25, 220, 85, 220);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Msc. Rector (a)', 55, 226, { align: 'center' });
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9);
+    pdf.text('Rector de la Institución', 55, 230, { align: 'center' });
+
+    // Firma Representante
+    pdf.line(125, 220, 185, 220);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(10);
+    pdf.text('Firma del Representante', 155, 226, { align: 'center' });
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9);
+    pdf.text('C.I: ____________________', 155, 230, { align: 'center' });
+
+    // Pie de página
+    pdf.setFontSize(8);
+    pdf.setTextColor(150);
+    pdf.text('Documento generado automáticamente por la plataforma UEPROMA.', 105, 280, { align: 'center' });
+
+    // Guardar
+    pdf.save('UEPROMA_Carta_Aceptacion.pdf');
+    toast('Carta generada con éxito.');
+    
+  } catch (error) {
+    console.error("Error al generar PDF:", error);
+    toast('Error al generar la carta.');
+  }
 });
+
 $('downloadPersonalityPdf').addEventListener('click', () => {
   const { jsPDF } = window.jspdf; const pdf = new jsPDF(); pdfHeader(pdf, 'REFLEXIÓN DE AUTOCONOCIMIENTO');
   pdf.setFontSize(12); pdf.text('Estudiante: ' + (currentUser.displayName || 'Estudiante'), 14, 52); pdf.setFontSize(11); pdf.text('Preferencias destacadas', 14, 70); let y = 82;
