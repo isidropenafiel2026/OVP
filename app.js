@@ -363,8 +363,121 @@ $('exportExcel').addEventListener('click', () => {
 });
 
 // INFORME PDF TIPO CANVA (CAPTURA DE PANTALLA)
-$('exportAdminPdf').addEventListener('click', () => {
-  const element = document.getElementById('adminView');
+$('exportAdminPdf').addEventListener('click', async () => {
+  toast('Generando PDF, por favor espera...');
+  
+  const portadaElement = document.querySelector('.admin-hero');
+  const statsElement = document.querySelector('.stats-grid');
+  
+  // Crear un contenedor temporal para la portada tipo Canva
+  const tempContainer = document.createElement('div');
+  tempContainer.style.background = '#f1f6fc';
+  tempContainer.style.padding = '20px';
+  tempContainer.style.width = '1000px'; // Ancho fijo para que no se deforme
+  
+  // Clonamos el hero y las estadísticas para capturarlos
+  tempContainer.appendChild(portadaElement.cloneNode(true));
+  tempContainer.appendChild(statsElement.cloneNode(true));
+
+  try {
+    // 1. CAPTURAR LA PORTADA (DISEÑO CANVA)
+    const canvasPortada = await html2canvas(tempContainer, { scale: 2, useCORS: true, backgroundColor: '#f1f6fc' });
+    const imgDataPortada = canvasPortada.toDataURL('image/jpeg', 0.95);
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+    // Agregar la portada al PDF (ajustando al ancho de la hoja A4 horizontal = 297mm)
+    pdf.addImage(imgDataPortada, 'JPEG', 0, 10, 297, (canvasPortada.height * 297) / canvasPortada.width);
+
+    // 2. CAPTURAR LOS GRÁFICOS (CHART.JS)
+    const adminChartImg = document.getElementById('adminChart').toDataURL('image/png', 1.0);
+    const adminDoughnutImg = document.getElementById('adminDoughnut').toDataURL('image/png', 1.0);
+
+    // 3. CREAR LA SEGUNDA HOJA CON DISEÑO
+    pdf.addPage();
+    
+    // Encabezado de la segunda hoja
+    pdf.setFillColor(8, 47, 73);
+    pdf.rect(0, 0, 297, 20, 'F');
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(14);
+    pdf.text('UEPROMA | REPORTE ESTADÍSTICO Y DE ESTUDIANTES', 14, 13);
+
+    // Dibujar recuadros blancos para los gráficos
+    pdf.setFillColor(255, 255, 255);
+    pdf.roundedRect(14, 30, 130, 70, 3, 3, 'F'); // Recuadro gráfico 1
+    pdf.roundedRect(153, 30, 130, 70, 3, 3, 'F'); // Recuadro gráfico 2
+
+    pdf.setTextColor(23, 43, 69);
+    pdf.setFontSize(12);
+    pdf.text('Distribución por áreas', 18, 38);
+    pdf.text('Participación', 157, 38);
+
+    // Insertar los gráficos
+    pdf.addImage(adminChartImg, 'PNG', 16, 42, 126, 55);
+    pdf.addImage(adminDoughnutImg, 'PNG', 160, 42, 116, 55);
+
+    // 4. DIBUJAR LA TABLA DE ESTUDIANTES
+    pdf.setFillColor(255, 255, 255);
+    pdf.roundedRect(14, 110, 269, 85, 3, 3, 'F'); // Recuadro para la tabla
+    
+    pdf.setTextColor(23, 43, 69);
+    pdf.setFontSize(12);
+    pdf.text('Resultados de estudiantes', 18, 118);
+
+    // Cabecera de la tabla
+    pdf.setFillColor(241, 245, 249);
+    pdf.rect(16, 123, 265, 8, 'F');
+    pdf.setTextColor(94, 113, 133);
+    pdf.setFontSize(8);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('ESTUDIANTE', 18, 128.5);
+    pdf.text('CORREO', 65, 128.5);
+    pdf.text('ÁREA PRINCIPAL', 120, 128.5);
+    pdf.text('PUNTAJE', 190, 128.5);
+    pdf.text('TEST PERSONAL', 215, 128.5);
+    pdf.text('FECHA', 250, 128.5);
+
+    // Llenar la tabla con los datos
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(61, 83, 105);
+    let y = 138;
+    
+    adminVocational.slice(0, 9).forEach(r => { // Mostramos hasta 9 para que quepan en la hoja
+      const person = adminPersonality.find(x => x.id === r.id);
+      const fecha = r.completedAtClient ? new Date(r.completedAtClient).toLocaleDateString('es-EC') : '—';
+      const puntaje = (r.topScore ?? r.scores?.[0]?.score ?? '—') + '/16';
+      
+      pdf.text(String(r.studentName || 'Sin nombre').substring(0, 35), 18, y);
+      pdf.text(String(r.email || '—').substring(0, 38), 65, y);
+      pdf.text(String(r.topArea || '—').substring(0, 40), 120, y);
+      pdf.text(puntaje, 190, y);
+      pdf.text(person ? 'Completado' : 'Pendiente', 215, y);
+      pdf.text(fecha, 250, y);
+      y += 7;
+    });
+
+    if (adminVocational.length > 9) {
+      pdf.setFontSize(7);
+      pdf.text(`* Mostrando los primeros 9 registros de ${adminVocational.length} en total.`, 18, 188);
+    }
+
+    // Pie de página
+    pdf.setFontSize(7);
+    pdf.setTextColor(150);
+    pdf.text('Documento de seguimiento institucional UEPROMA - Proyéctate.', 148.5, 205, { align: 'center' });
+
+    // 5. GUARDAR EL PDF FINAL
+    pdf.save('UEPROMA_Dashboard_Institucional.pdf');
+    toast('PDF generado con éxito.');
+    
+  } catch (error) {
+    console.error(error);
+    toast('Error al generar el PDF.');
+  }
+});
   
   // Ocultamos temporalmente los botones y el buscador para que no salgan en el PDF
   const btnDelete = $('deleteSelectedBtn');
@@ -386,7 +499,7 @@ $('exportAdminPdf').addEventListener('click', () => {
     jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
   };
 
-  toast('Generando PDF tipo Canva, por favor espera...');
+  toast('Generando PDF, por favor espera...');
 
   // Generar y guardar
   html2pdf().set(opt).from(element).save().then(() => {
