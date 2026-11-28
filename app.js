@@ -323,121 +323,166 @@ $('deleteSelectedBtn')?.addEventListener('click', async () => {
 
 // ============ INFORME PDF TIPO CANVA (2 HOJAS CORREGIDO) ============
 $('exportAdminPdf').addEventListener('click', async () => {
-  toast('Generando PDF, por favor espera...');
+  toast('Generando informe, por favor espera...');
   
-  const portadaElement = document.querySelector('.admin-hero');
-  const statsElement = document.querySelector('.stats-grid');
-  
-  // 1. Crear un contenedor temporal VISIBLE (pero fuera de la pantalla) para html2canvas
-  const tempContainer = document.createElement('div');
-  tempContainer.style.position = 'absolute';
-  tempContainer.style.left = '-9999px'; // Lo ocultamos a la izquierda
-  tempContainer.style.top = '0';
-  tempContainer.style.background = '#f1f6fc';
-  tempContainer.style.padding = '20px';
-  tempContainer.style.width = '1000px'; // Ancho fijo para que no se deforme
-  tempContainer.style.fontFamily = "'DM Sans', sans-serif"; // Asegurar la fuente
-  
-  // Clonamos el hero y las estadísticas y los añadimos al contenedor
-  tempContainer.appendChild(portadaElement.cloneNode(true));
-  tempContainer.appendChild(statsElement.cloneNode(true));
-  
-  // ¡IMPORTANTE! Agregamos el contenedor al body para que html2canvas lo pueda leer
-  document.body.appendChild(tempContainer);
-
   try {
-    // 2. CAPTURAR LA PORTADA (DISEÑO CANVA)
-    const canvasPortada = await html2canvas(tempContainer, { scale: 2, useCORS: true, backgroundColor: '#f1f6fc' });
-    const imgDataPortada = canvasPortada.toDataURL('image/jpeg', 0.95);
-
     const { jsPDF } = window.jspdf;
+    // Hoja A4 Horizontal
     const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-
-    // Agregar la portada al PDF
-    pdf.addImage(imgDataPortada, 'JPEG', 0, 10, 297, (canvasPortada.height * 297) / canvasPortada.width);
-
-    // 3. CAPTURAR LOS GRÁFICOS
-    const adminChartImg = document.getElementById('adminChart').toDataURL('image/png', 1.0);
-    const adminDoughnutImg = document.getElementById('adminDoughnut').toDataURL('image/png', 1.0);
-
-    // 4. CREAR LA SEGUNDA HOJA CON DISEÑO
-    pdf.addPage();
     
-    pdf.setFillColor(8, 47, 73);
-    pdf.rect(0, 0, 297, 20, 'F');
+    // --- CONFIGURACIÓN DE COLORES ---
+    const colorAzulOscuro = [8, 47, 73];   // #082f49
+    const colorVerde = [21, 153, 71];      // #159947
+    const colorGrisFondo = [241, 246, 252]; // #f1f6fc
+    const colorTextoOscuro = [23, 43, 69];
+    const colorTextoClaro = [100, 116, 139];
+
+    // ==========================================
+    // PÁGINA 1: DASHBOARD (Estadísticas y Gráficos)
+    // ==========================================
+    
+    // 1. Fondo general
+    pdf.setFillColor(...colorGrisFondo);
+    pdf.rect(0, 0, 297, 210, 'F');
+
+    // 2. Cabecera (Banner Azul)
+    pdf.setFillColor(...colorAzulOscuro);
+    pdf.roundedRect(14, 14, 269, 25, 3, 3, 'F');
     pdf.setTextColor(255, 255, 255);
     pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(14);
-    pdf.text('UEPROMA | REPORTE ESTADÍSTICO Y DE ESTUDIANTES', 14, 13);
+    pdf.setFontSize(16);
+    pdf.text('UEPROMA | DASHBOARD DE ORIENTACIÓN', 22, 26);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
+    pdf.text('Seguimiento consolidado - Proceso ' + new Date().getFullYear(), 22, 33);
 
+    // 3. Tarjetas de Datos (KPIs)
+    // Calculamos los datos rápido
+    const total = adminVocational.length;
+    const traits = adminPersonality.length;
+    const topCounts = {};
+    adminVocational.forEach(r => { const t = r.topArea || '—'; topCounts[t] = (topCounts[t] || 0) + 1; });
+    const popular = Object.entries(topCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
+    const latest = adminVocational.map(x => x.completedAtClient).filter(Boolean).sort().at(-1);
+    const dateStr = latest ? new Date(latest).toLocaleDateString('es-EC') : '—';
+
+    const dibujarTarjeta = (x, y, ancho, titulo, valor, subtitulo) => {
+      pdf.setFillColor(255, 255, 255);
+      pdf.roundedRect(x, y, ancho, 22, 2, 2, 'F');
+      pdf.setTextColor(...colorTextoClaro);
+      pdf.setFontSize(7);
+      pdf.setFont('helvetica', 'bold');
+      pdf.text(titulo.toUpperCase(), x + 4, y + 6);
+      pdf.setTextColor(...colorAzulOscuro);
+      pdf.setFontSize(14);
+      pdf.text(String(valor).substring(0, 18), x + 4, y + 14);
+      pdf.setTextColor(160, 174, 192);
+      pdf.setFontSize(6);
+      pdf.setFont('helvetica', 'normal');
+      pdf.text(subtitulo, x + 4, y + 19);
+    };
+
+    dibujarTarjeta(14, 48, 63, 'Estudiantes', total, 'Cuestionarios');
+    dibujarTarjeta(82, 48, 63, 'Perfiles', traits, 'Test personales');
+    dibujarTarjeta(150, 48, 63, 'Área Común', popular, 'Entre resultados');
+    dibujarTarjeta(218, 48, 65, 'Actualización', dateStr, 'Último registro');
+
+    // 4. Recuadros para los Gráficos
     pdf.setFillColor(255, 255, 255);
-    pdf.roundedRect(14, 30, 130, 70, 3, 3, 'F');
-    pdf.roundedRect(153, 30, 130, 70, 3, 3, 'F');
+    pdf.roundedRect(14, 78, 130, 115, 2, 2, 'F');
+    pdf.roundedRect(153, 78, 130, 115, 2, 2, 'F');
 
-    pdf.setTextColor(23, 43, 69);
-    pdf.setFontSize(12);
-    pdf.text('Distribución por áreas', 18, 38);
-    pdf.text('Participación', 157, 38);
+    pdf.setTextColor(...colorTextoOscuro);
+    pdf.setFontSize(11);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Distribución por áreas', 18, 86);
+    pdf.text('Participación de estudiantes', 157, 86);
 
-    pdf.addImage(adminChartImg, 'PNG', 16, 42, 126, 55);
-    pdf.addImage(adminDoughnutImg, 'PNG', 160, 42, 116, 55);
+    // Insertamos los gráficos capturados (Chart.js)
+    try {
+      const imgBarras = document.getElementById('adminChart').toDataURL('image/png', 1.0);
+      const imgDona = document.getElementById('adminDoughnut').toDataURL('image/png', 1.0);
+      pdf.addImage(imgBarras, 'PNG', 18, 92, 122, 95);
+      pdf.addImage(imgDona, 'PNG', 160, 92, 116, 95);
+    } catch (e) {
+      pdf.setTextColor(200, 0, 0);
+      pdf.text('Gráficos no disponibles. Recargue la página.', 50, 130);
+    }
 
-    // 5. DIBUJAR LA TABLA
-    pdf.setFillColor(255, 255, 255);
-    pdf.roundedRect(14, 110, 269, 85, 3, 3, 'F');
+    // ==========================================
+    // PÁGINA 2: TABLA DE REGISTROS
+    // ==========================================
+    pdf.addPage();
     
-    pdf.setTextColor(23, 43, 69);
-    pdf.setFontSize(12);
-    pdf.text('Resultados de estudiantes', 18, 118);
+    // Fondo general
+    pdf.setFillColor(...colorGrisFondo);
+    pdf.rect(0, 0, 297, 210, 'F');
 
+    // Cabecera
+    pdf.setFillColor(...colorAzulOscuro);
+    pdf.roundedRect(14, 14, 269, 15, 3, 3, 'F');
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFontSize(12);
+    pdf.text('REGISTRO DE ESTUDIANTES EVALUADOS', 22, 24);
+
+    // Recuadro Blanco para la Tabla
+    pdf.setFillColor(255, 255, 255);
+    pdf.roundedRect(14, 34, 269, 160, 2, 2, 'F');
+
+    // Cabecera de la Tabla
     pdf.setFillColor(241, 245, 249);
-    pdf.rect(16, 123, 265, 8, 'F');
-    pdf.setTextColor(94, 113, 133);
+    pdf.rect(16, 38, 265, 8, 'F');
+    
+    pdf.setTextColor(...colorTextoClaro);
     pdf.setFontSize(8);
     pdf.setFont('helvetica', 'bold');
-    pdf.text('ESTUDIANTE', 18, 128.5);
-    pdf.text('CORREO', 65, 128.5);
-    pdf.text('ÁREA PRINCIPAL', 120, 128.5);
-    pdf.text('PUNTAJE', 190, 128.5);
-    pdf.text('TEST PERSONAL', 215, 128.5);
-    pdf.text('FECHA', 250, 128.5);
+    pdf.text('ESTUDIANTE', 20, 43.5);
+    pdf.text('CORREO', 70, 43.5);
+    pdf.text('ÁREA PRINCIPAL', 125, 43.5);
+    pdf.text('PUNTAJE', 195, 43.5);
+    pdf.text('TEST PERSONAL', 215, 43.5);
+    pdf.text('FECHA', 255, 43.5);
 
+    // Filas
     pdf.setFont('helvetica', 'normal');
-    pdf.setTextColor(61, 83, 105);
-    let y = 138;
-    
-    adminVocational.slice(0, 9).forEach(r => {
+    pdf.setTextColor(...colorTextoOscuro);
+    let y = 52;
+
+    adminVocational.slice(0, 20).forEach(r => { // Límite de 20 para que quepa
       const person = adminPersonality.find(x => x.id === r.id);
       const fecha = r.completedAtClient ? new Date(r.completedAtClient).toLocaleDateString('es-EC') : '—';
       const puntaje = (r.topScore ?? r.scores?.[0]?.score ?? '—') + '/16';
       
-      pdf.text(String(r.studentName || 'Sin nombre').substring(0, 35), 18, y);
-      pdf.text(String(r.email || '—').substring(0, 38), 65, y);
-      pdf.text(String(r.topArea || '—').substring(0, 40), 120, y);
-      pdf.text(puntaje, 190, y);
+      pdf.text(String(r.studentName || 'Sin nombre').substring(0, 35), 20, y);
+      pdf.text(String(r.email || '—').substring(0, 38), 70, y);
+      pdf.text(String(r.topArea || '—').substring(0, 40), 125, y);
+      pdf.text(puntaje, 195, y);
       pdf.text(person ? 'Completado' : 'Pendiente', 215, y);
-      pdf.text(fecha, 250, y);
+      pdf.text(fecha, 255, y);
+      
+      // Línea separadora
+      pdf.setDrawColor(240, 240, 240);
+      pdf.line(16, y + 2, 281, y + 2);
       y += 7;
     });
 
-    if (adminVocational.length > 9) {
+    if (adminVocational.length > 20) {
       pdf.setFontSize(7);
-      pdf.text(`* Mostrando los primeros 9 registros de ${adminVocational.length} en total.`, 18, 188);
+      pdf.setTextColor(150);
+      pdf.text(`* Mostrando los primeros 20 registros de ${adminVocational.length} en total.`, 20, 188);
     }
 
+    // Pie de página
     pdf.setFontSize(7);
     pdf.setTextColor(150);
-    pdf.text('Documento de seguimiento institucional UEPROMA - Proyéctate.', 148.5, 205, { align: 'center' });
+    pdf.text('Documento generado automáticamente por la Plataforma UEPROMA - Proyéctate.', 148.5, 202, { align: 'center' });
 
-    // 6. GUARDAR Y LIMPIAR
-    pdf.save('UEPROMA_Dashboard_Institucional.pdf');
-    toast('PDF generado con éxito.');
+    // Guardar PDF
+    pdf.save('UEPROMA_Informe_Dashboard.pdf');
+    toast('Informe generado con éxito.');
     
   } catch (error) {
-    console.error("Error detallado:", error);
-    toast('Error al generar el PDF. Revisa la consola.');
-  } finally {
-    // ¡IMPORTANTE! Eliminar el contenedor temporal del body después de generar el PDF
-    document.body.removeChild(tempContainer);
+    console.error("🔥 ERROR DETALLADO:", error);
+    toast('Error al generar. Revisa la consola (F12).');
   }
 });
