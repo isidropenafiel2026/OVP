@@ -321,43 +321,46 @@ $('deleteSelectedBtn')?.addEventListener('click', async () => {
   }
 });
 
-$('exportExcel').addEventListener('click', () => {
-  if (!window.XLSX) { toast('Error: Excel no cargado.'); return; }
-  const rows = adminVocational.map(r => { const p = adminPersonality.find(x => x.id === r.id); const row = { Estudiante: r.studentName || '', Correo: r.email || '', Area_principal: r.topArea || '', Puntaje: r.topScore ?? '', Test_personal: p ? 'Sí' : 'No', Fecha: r.completedAtClient || '' }; (r.scores || []).forEach(s => row[s.area] = s.score); return row; });
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Resultados');
-  XLSX.writeFile(wb, 'UEPROMA_Resultados.xlsx');
-});
-
-// ============ INFORME PDF TIPO CANVA (2 HOJAS) ============
+// ============ INFORME PDF TIPO CANVA (2 HOJAS CORREGIDO) ============
 $('exportAdminPdf').addEventListener('click', async () => {
   toast('Generando PDF, por favor espera...');
   
   const portadaElement = document.querySelector('.admin-hero');
   const statsElement = document.querySelector('.stats-grid');
   
+  // 1. Crear un contenedor temporal VISIBLE (pero fuera de la pantalla) para html2canvas
   const tempContainer = document.createElement('div');
+  tempContainer.style.position = 'absolute';
+  tempContainer.style.left = '-9999px'; // Lo ocultamos a la izquierda
+  tempContainer.style.top = '0';
   tempContainer.style.background = '#f1f6fc';
   tempContainer.style.padding = '20px';
-  tempContainer.style.width = '1000px';
+  tempContainer.style.width = '1000px'; // Ancho fijo para que no se deforme
+  tempContainer.style.fontFamily = "'DM Sans', sans-serif"; // Asegurar la fuente
   
+  // Clonamos el hero y las estadísticas y los añadimos al contenedor
   tempContainer.appendChild(portadaElement.cloneNode(true));
   tempContainer.appendChild(statsElement.cloneNode(true));
+  
+  // ¡IMPORTANTE! Agregamos el contenedor al body para que html2canvas lo pueda leer
+  document.body.appendChild(tempContainer);
 
   try {
-    // 1. CAPTURAR LA PORTADA (DISEÑO CANVA)
+    // 2. CAPTURAR LA PORTADA (DISEÑO CANVA)
     const canvasPortada = await html2canvas(tempContainer, { scale: 2, useCORS: true, backgroundColor: '#f1f6fc' });
     const imgDataPortada = canvasPortada.toDataURL('image/jpeg', 0.95);
 
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
+    // Agregar la portada al PDF
     pdf.addImage(imgDataPortada, 'JPEG', 0, 10, 297, (canvasPortada.height * 297) / canvasPortada.width);
 
-    // 2. CAPTURAR LOS GRÁFICOS
+    // 3. CAPTURAR LOS GRÁFICOS
     const adminChartImg = document.getElementById('adminChart').toDataURL('image/png', 1.0);
     const adminDoughnutImg = document.getElementById('adminDoughnut').toDataURL('image/png', 1.0);
 
-    // 3. CREAR LA SEGUNDA HOJA CON DISEÑO
+    // 4. CREAR LA SEGUNDA HOJA CON DISEÑO
     pdf.addPage();
     
     pdf.setFillColor(8, 47, 73);
@@ -379,7 +382,7 @@ $('exportAdminPdf').addEventListener('click', async () => {
     pdf.addImage(adminChartImg, 'PNG', 16, 42, 126, 55);
     pdf.addImage(adminDoughnutImg, 'PNG', 160, 42, 116, 55);
 
-    // 4. DIBUJAR LA TABLA
+    // 5. DIBUJAR LA TABLA
     pdf.setFillColor(255, 255, 255);
     pdf.roundedRect(14, 110, 269, 85, 3, 3, 'F');
     
@@ -426,14 +429,15 @@ $('exportAdminPdf').addEventListener('click', async () => {
     pdf.setTextColor(150);
     pdf.text('Documento de seguimiento institucional UEPROMA - Proyéctate.', 148.5, 205, { align: 'center' });
 
+    // 6. GUARDAR Y LIMPIAR
     pdf.save('UEPROMA_Dashboard_Institucional.pdf');
     toast('PDF generado con éxito.');
     
   } catch (error) {
-    console.error(error);
-    toast('Error al generar el PDF.');
+    console.error("Error detallado:", error);
+    toast('Error al generar el PDF. Revisa la consola.');
+  } finally {
+    // ¡IMPORTANTE! Eliminar el contenedor temporal del body después de generar el PDF
+    document.body.removeChild(tempContainer);
   }
 });
-
-$('year').textContent = new Date().getFullYear();
-showView('authView');
