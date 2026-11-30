@@ -207,3 +207,28 @@ footer{text-align:center;padding:25px;color:#8092a2;font-size:11px;}
   .table-head input{max-width:none;}
   .auth-card{padding:23px;}
 }
+/* Fondo institucional de UEPROMA */
+body {
+    background-image:
+        linear-gradient(
+            rgba(10, 35, 65, 0.72),
+            rgba(10, 35, 65, 0.72)
+        ),
+        url("fondo-ueproma.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+/* Paneles de la plataforma */
+.auth-view,
+.dashboard-view,
+.quiz-view,
+.result-view {
+    background-color: rgba(255, 255, 255, 0.94);
+    border-radius: 16px;
+    padding: 25px;
+}
