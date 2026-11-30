@@ -314,7 +314,7 @@ async function createStudentResultPdf() {
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(10);
     pdf.text('Puerto López - Manabí - Ecuador', 105, 22, { align: 'center' });
-    pdf.text('Código AMIE: 13H00000 | Año Lectivo: ' + new Date().getFullYear(), 105, 28, { align: 'center' });
+    pdf.text('Código AMIE: 13H04127 | Año Lectivo: ' + new Date().getFullYear(), 105, 28, { align: 'center' });
 
     // ==========================================
     // TÍTULO DEL DOCUMENTO
@@ -377,7 +377,7 @@ async function createStudentResultPdf() {
     pdf.setLineWidth(0.5);
     pdf.line(25, 220, 85, 220);
     pdf.setFont('helvetica', 'bold');
-    pdf.text('Msc. Rector (a)', 55, 226, { align: 'center' });
+    pdf.text('Lic. Jorge Rodríguez Páramo (a)', 55, 226, { align: 'center' });
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(9);
     pdf.text('Rector de la Institución', 55, 230, { align: 'center' });
