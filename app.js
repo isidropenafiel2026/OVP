@@ -29,16 +29,16 @@ let studentChart = null, personalityChart = null, adminChart = null, adminDoughn
 let selectedStudents = new Set();
 
 const fipInfo = {
-  'Informática': { icon: '💻', desc: 'Tecnología, programación, sistemas, soporte y creación digital.', url: 'https://www.itsqmet.edu.ec/', video: 'https://www.youtube.com/embed/QzIVM0jOmD8' },
-  'Contabilidad y Administración': { icon: '📒', desc: 'Registro contable, administración de recursos y análisis financiero.', url: 'https://www.itsqmet.edu.ec/', video: 'https://www.youtube.com/embed/QzIVM0jOmD8' },
-  'Comercialización y Ventas': { icon: '🛍️', desc: 'Mercados, promoción, emprendimiento y relación con clientes.', url: 'https://www.itsqmet.edu.ec/', video: 'https://www.youtube.com/embed/QzIVM0jOmD8' },
-  'Gestión Administrativa y Logística': { icon: '📦', desc: 'Planificación, cadena de suministro y administración de operaciones.', url: 'https://www.itsqmet.edu.ec/', video: 'https://www.youtube.com/embed/QzIVM0jOmD8' },
-  'Gestión Financiera y Contable': { icon: '💹', desc: 'Finanzas, auditoría, presupuestos y control contable.', url: 'https://www.itsqmet.edu.ec/', video: 'https://www.youtube.com/embed/QzIVM0jOmD8' },
-  'Soporte Informático': { icon: '🖥️', desc: 'Mantenimiento de equipos, redes y asistencia técnica.', url: 'https://www.itsqmet.edu.ec/', video: 'https://www.youtube.com/embed/QzIVM0jOmD8' },
-  'Gestión Turística': { icon: '🧭', desc: 'Turismo, orientación al visitante y experiencias locales.', url: 'https://www.turismo.gob.ec/', video: 'https://www.youtube.com/embed/Z2m3MZLSDXk' },
-  'Ventas e Información Turística': { icon: '🧭', desc: 'Turismo, orientación al visitante, comunicación y experiencias locales.', url: 'https://www.turismo.gob.ec/', video: 'https://www.youtube.com/embed/P8ra9X8D1-o' },
-  'Servicios Hoteleros': { icon: '🏨', desc: 'Atención, hospitalidad, organización de servicios y experiencias.', url: 'https://www.turismo.gob.ec/', video: 'https://www.youtube.com/embed/aPbmGrvQaHI' },
-  'Hostelería y Arte Culinario': { icon: '🍽️', desc: 'Gastronomía, cocina profesional y servicio de hospitalidad.', url: 'https://www.turismo.gob.ec/', video: 'https://www.youtube.com/embed/aPbmGrvQaHI' }
+  'Informática': { icon: '💻', desc: 'Tecnología, programación, sistemas, soporte y creación digital.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/watch?v=ViG2dDvz0lo' },
+  'Contabilidad y Administración': { icon: '📒', desc: 'Registro contable, administración de recursos y análisis financiero.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/embed/QzIVM0jOmD8' },
+  'Comercialización y Ventas': { icon: '🛍️', desc: 'Mercados, promoción, emprendimiento y relación con clientes.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/embed/QzIVM0jOmD8' },
+  'Gestión Administrativa y Logística': { icon: '📦', desc: 'Planificación, cadena de suministro y administración de operaciones.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/embed/QzIVM0jOmD8' },
+  'Gestión Financiera y Contable': { icon: '💹', desc: 'Finanzas, auditoría, presupuestos y control contable.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/embed/QzIVM0jOmD8' },
+  'Soporte Informático': { icon: '🖥️', desc: 'Mantenimiento de equipos, redes y asistencia técnica.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/watch?v=EdwDxBJtBwA' },
+  'Gestión Turística': { icon: '🧭', desc: 'Turismo, orientación al visitante y experiencias locales.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/embed/Z2m3MZLSDXk' },
+  'Ventas e Información Turística': { icon: '🧭', desc: 'Turismo, orientación al visitante, comunicación y experiencias locales.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/embed/P8ra9X8D1-o' },
+  'Servicios Hoteleros': { icon: '🏨', desc: 'Atención, hospitalidad, organización de servicios y experiencias.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/embed/aPbmGrvQaHI' },
+  'Hostelería y Arte Culinario': { icon: '🍽️', desc: 'Gastronomía, cocina profesional y servicio de hospitalidad.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/embed/aPbmGrvQaHI' }
 };
 
 const PERSONALITY = [
