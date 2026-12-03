@@ -81,7 +81,7 @@ function setMode(next) {
   $('accessRole').disabled = mode === 'register';
   if (mode === 'register') $('accessRole').value = 'estudiante';
   $('authTitle').textContent = mode === 'register' ? 'Crea tu cuenta' : 'Bienvenido/a';
-  $('authSubtitle').textContent = mode === 'register' ? 'Regístrate para iniciar tu proceso.' : 'Ingresa para comenzar.';
+  $('authSubtitle').textContent = mode === 'register' ? 'Regístrate para iniciar tu proceso vocacional' : 'Ingresa para comenzar tu recorrido vocacional';
   $('authSubmit').textContent = mode === 'register' ? 'Crear mi cuenta →' : 'Ingresar →';
   authMsg('');
 }
