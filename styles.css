@@ -558,36 +558,53 @@ footer{text-align:center;padding:25px;color:#8092a2;font-size:11px;}
 }
 
 /* ===== Video General a pantalla completa (dentro del panel) ===== */
+/* ===== Video General: Estilo Cine (más alto y original) ===== */
 .panel-video {
-  padding: 0; /* Quitamos el relleno blanco */
-  overflow: hidden; /* Mantiene los bordes redondeados del panel */
-  background: transparent; /* Quita el fondo blanco */
+  padding: 0;
+  background: #0f172a; /* Fondo oscuro tipo cine */
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3); /* Sombra más profunda */
+  border: 4px solid #1e293b; /* Borde tipo pantalla */
 }
 
 .panel-video h2 {
-  padding: 24px 28px 16px 28px; /* Le devolvemos el margen solo al título */
+  padding: 25px 20px;
   margin: 0;
-  background: white;
-  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: white; /* Título en blanco */
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  text-align: center;
+  font-size: 1.4rem;
 }
 
 .panel-video .video-wrap {
   width: 100%;
-  max-width: 100%;
-  border-radius: 0; /* Quitamos el redondeo interno para que pegue con el panel */
+  /* Cambiamos la proporción para que sea MÁS ALTO. 
+     16/10 le da un poco más de altura que el 16/9 estándar */
+  aspect-ratio: 16 / 10; 
+  max-height: 600px; /* Evita que sea gigante en pantallas 4K */
+  background: #000;
+  border-radius: 0;
   margin: 0;
 }
 
-/* Hacemos que el iframe se expanda al 100% */
-.panel-video .video-wrap iframe {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* En pantallas grandes, permitimos que el panel del video ocupe todo el ancho disponible */
+/* En computadoras, limitamos el ancho para que no se vea como una banda estirada, 
+   sino como una pantalla de cine centrada */
 @media(min-width: 900px) {
   .panel-video {
-    max-width: 100%;
+    max-width: 900px; 
+    margin: 30px auto; /* Lo centra en la página */
+  }
+}
+
+/* Ajuste para celulares: ocupa todo el ancho pero mantiene buena altura */
+@media(max-width: 600px) {
+  .panel-video .video-wrap {
+    aspect-ratio: 4 / 3; /* En móviles lo hacemos aún más alto para que se vea bien */
+  }
+  .panel-video h2 {
+    font-size: 1.1rem;
+    padding: 15px;
   }
 }
