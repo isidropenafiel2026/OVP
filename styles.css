@@ -556,3 +556,38 @@ footer{text-align:center;padding:25px;color:#8092a2;font-size:11px;}
   .fip-3d-grid .fip-card { transition: box-shadow 0.3s ease; }
   .fip-3d-grid .fip-card:hover { transform: none; }
 }
+
+/* ===== Video General a pantalla completa (dentro del panel) ===== */
+.panel-video {
+  padding: 0; /* Quitamos el relleno blanco */
+  overflow: hidden; /* Mantiene los bordes redondeados del panel */
+  background: transparent; /* Quita el fondo blanco */
+}
+
+.panel-video h2 {
+  padding: 24px 28px 16px 28px; /* Le devolvemos el margen solo al título */
+  margin: 0;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-video .video-wrap {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 0; /* Quitamos el redondeo interno para que pegue con el panel */
+  margin: 0;
+}
+
+/* Hacemos que el iframe se expanda al 100% */
+.panel-video .video-wrap iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* En pantallas grandes, permitimos que el panel del video ocupe todo el ancho disponible */
+@media(min-width: 900px) {
+  .panel-video {
+    max-width: 100%;
+  }
+}
