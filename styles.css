@@ -558,53 +558,53 @@ footer{text-align:center;padding:25px;color:#8092a2;font-size:11px;}
 }
 
 /* ===== Video General a pantalla completa (dentro del panel) ===== */
-/* ===== Video General: Estilo Cine (más alto y original) ===== */
+/* ===== Video General: Estilo Cine Grande ===== */
 .panel-video {
   padding: 0;
-  background: #0f172a; /* Fondo oscuro tipo cine */
-  border-radius: 24px;
+  background: #0b1120; /* Fondo oscuro elegante */
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3); /* Sombra más profunda */
-  border: 4px solid #1e293b; /* Borde tipo pantalla */
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  border: 1px solid #1e293b;
+  margin: 30px 0;
+  width: 100%; /* Ocupa todo el ancho disponible de la página */
 }
 
 .panel-video h2 {
-  padding: 25px 20px;
+  padding: 24px;
   margin: 0;
   background: transparent;
-  color: white; /* Título en blanco */
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-  text-align: center;
+  color: white; /* Título blanco */
   font-size: 1.4rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .panel-video .video-wrap {
   width: 100%;
-  /* Cambiamos la proporción para que sea MÁS ALTO. 
-     16/10 le da un poco más de altura que el 16/9 estándar */
-  aspect-ratio: 16 / 10; 
-  max-height: 600px; /* Evita que sea gigante en pantallas 4K */
+  aspect-ratio: 16 / 9; /* Proporción cinematográfica exacta de YouTube */
   background: #000;
-  border-radius: 0;
-  margin: 0;
+  position: relative; /* Necesario para posicionar el iframe */
 }
 
-/* En computadoras, limitamos el ancho para que no se vea como una banda estirada, 
-   sino como una pantalla de cine centrada */
-@media(min-width: 900px) {
-  .panel-video {
-    max-width: 900px; 
-    margin: 30px auto; /* Lo centra en la página */
-  }
+/* 🔥 ESTO ES LO QUE FALTABA: Obliga al video a llenar todo el recuadro */
+.panel-video .video-wrap iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
-/* Ajuste para celulares: ocupa todo el ancho pero mantiene buena altura */
-@media(max-width: 600px) {
-  .panel-video .video-wrap {
-    aspect-ratio: 4 / 3; /* En móviles lo hacemos aún más alto para que se vea bien */
+/* Ajustes para teléfonos móviles */
+@media (max-width: 768px) {
+  .panel-video h2 { 
+    padding: 16px; 
+    font-size: 1.1rem; 
   }
-  .panel-video h2 {
-    font-size: 1.1rem;
-    padding: 15px;
+  .panel-video { 
+    margin: 20px 0; 
+    border-radius: 16px; 
   }
 }
