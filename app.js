@@ -19,7 +19,6 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
-// 👇 NUEVO: se agregó 'fipVideosView' a las vistas
 const views = ['authView', 'studentView', 'quizView', 'personalityView', 'resultView', 'personalityResultView', 'fipVideosView', 'adminView'];
 let currentUser = null, currentRole = null, currentParallel = '', mode = 'login';
 let answers = Array(80).fill(null), current = 0, finalScores = [];
@@ -28,7 +27,7 @@ let adminVocational = [], adminPersonality = [], adminStudents = [];
 let filteredAdminStudents = [];
 let studentChart = null, personalityChart = null, adminChart = null, adminDoughnut = null;
 let selectedStudents = new Set();
-let studentHasSavedResults = false; // 👈 NUEVO
+let studentHasSavedResults = false;
 
 const fipInfo = {
   'Informática': { icon: '💻', desc: 'Tecnología, programación, sistemas, soporte y creación digital.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/watch?v=ViG2dDvz0lo' },
@@ -51,10 +50,6 @@ const PERSONALITY = [
   {key:'practico',name:'Aprendizaje práctico',desc:'Prefieres aprender haciendo, experimentar y aplicar lo aprendido en situaciones concretas.',items:['Aprendo mejor cuando puedo practicar lo que estudio.','Me gusta reparar, armar o manipular materiales y herramientas.','Disfruto participar en actividades con resultados concretos.','Me motiva aprender habilidades que puedo aplicar en la vida diaria.']}
 ].flatMap(group => group.items.map(text => ({ text, trait: group.key, traitName: group.name, traitDesc: group.desc })));
 
-/* ============================================================
-   NUEVO: helper que convierte URLs de YouTube (watch?v=, youtu.be)
-   a embed, para que funcionen dentro de <iframe>
-   ============================================================ */
 function getEmbedUrl(url) {
   if (!url) return '';
   const watchMatch = url.match(/youtube\.com\/watch\?v=([A-Za-z0-9_-]+)/);
@@ -117,12 +112,34 @@ async function restoreProgress() {
   return null;
 }
 async function clearProgress() { if (!currentUser) return; try { localStorage.removeItem(PROGRESS_KEY(currentUser.uid)); } catch {} try { await deleteDoc(doc(db, 'progress', currentUser.uid)); } catch (e) { console.warn('No se pudo limpiar el avance remoto:', e); } }
-function hasResumeableQuiz() { const saved = loadLocalProgress(); return !!(saved?.answers?.some(a => a !== null)); }
-function showResumeBanner() { const banner = $('resumeBanner'); if (banner) banner.classList.toggle('hidden', !hasResumeableQuiz()); }
+
+// 👇 CORRECCIÓN 1: Solo devuelve true si el test está a medias (más de 0 y menos de 80)
+function hasResumeableQuiz() {
+  const saved = loadLocalProgress();
+  if (!saved || !Array.isArray(saved.answers)) return false;
+  const answered = saved.answers.filter(a => a !== null).length;
+  return answered > 0 && answered < 80; 
+}
+
+// 👇 CORRECCIÓN 2: Función asíncrona que verifica si terminó AMBOS test para ocultar el banner
+async function showResumeBanner() {
+  const banner = $('resumeBanner');
+  if (!banner || !currentUser) return;
+
+  const hasVoc = await checkSavedStudentResults();
+  const hasPers = await checkSavedPersonalityResults();
+
+  // Si ya terminó el vocacional y el de personalidad, ocultar siempre
+  if (hasVoc && hasPers) {
+    banner.classList.add('hidden');
+    return;
+  }
+
+  // Si no ha terminado ambos, verificar si hay progreso a medias
+  banner.classList.toggle('hidden', !hasResumeableQuiz());
+}
 
 async function resolveRole(user) { const snap = await getDoc(doc(db, 'users', user.uid)); return snap.exists() ? snap.data().role : 'estudiante'; }
-
-// 👇 enter() actualizado con updatePreviousResultsPanel() y currentParallel
 async function enter(user, requestedRole = null) {
   currentUser = user;
   currentRole = await resolveRole(user);
@@ -142,9 +159,9 @@ async function enter(user, requestedRole = null) {
     await loadAdminData();
   } else {
     await restoreProgress();
-    await updatePreviousResultsPanel(); // 👈 NUEVO
+    await updatePreviousResultsPanel();
     showView('studentView');
-    showResumeBanner();
+    await showResumeBanner(); // 👈 await agregado
   }
 }
 
@@ -203,8 +220,20 @@ $('startQuiz').addEventListener('click', async () => {
   } else { answers = Array(80).fill(null); current = 0; }
   renderQuestion(); showView('quizView');
 });
-$('backStudent').addEventListener('click', () => { saveLocalProgress(); showView('studentView'); showResumeBanner(); });
-$('resumeQuizBtn')?.addEventListener('click', async () => { const saved = await restoreProgress(); if (!saved) return; renderQuestion(); showView('quizView'); });
+
+// 👇 backStudent y otros botones ajustados a async/await
+$('backStudent').addEventListener('click', async () => { 
+  saveLocalProgress(); 
+  showView('studentView'); 
+  await showResumeBanner(); 
+});
+
+$('resumeQuizBtn')?.addEventListener('click', async () => { 
+  const saved = await restoreProgress(); 
+  if (!saved) return; 
+  renderQuestion(); 
+  showView('quizView'); 
+});
 
 function renderQuestion() {
   const n = current + 1;
@@ -223,17 +252,16 @@ document.querySelectorAll('.answer').forEach(b => b.addEventListener('click', ()
 $('prevQuestion').addEventListener('click', () => { if (current > 0) { current--; renderQuestion(); saveLocalProgress(); saveProgressToFirestore(); } });
 $('nextQuestion').addEventListener('click', () => { if (answers[current] === null) return; if (current < 79) { current++; renderQuestion(); saveLocalProgress(); saveProgressToFirestore(); } else finishVocational(); });
 
-// 👇 finishVocational actualizado con updatePreviousResultsPanel()
 async function finishVocational() {
   finalScores = AREAS.map(a => ({ ...a, score: a.questions.filter(q => answers[q - 1] === true).length })).sort((a, b) => b.score - a.score);
   renderVocationalResult();
   showView('resultView');
   await clearProgress();
   await saveVocational();
-  await updatePreviousResultsPanel(); // 👈 NUEVO
+  await updatePreviousResultsPanel();
+  await showResumeBanner(); // 👈 Actualizamos banner al terminar
 }
 
-// 👇 renderVocationalResult con getEmbedUrl para arreglar los videos
 function renderVocationalResult() {
   const [first, second] = finalScores;
   $('topIcon').textContent = first.icon; $('topArea').textContent = first.name; $('topDescription').textContent = first.desc; $('topScore').textContent = first.score + ' / 16';
@@ -254,10 +282,18 @@ async function saveVocational() {
   const result = { uid: currentUser.uid, studentName: currentUser.displayName || '', email: currentUser.email || '', parallel: currentParallel || '', answers: answers.map((v, i) => ({ question: i + 1, interested: v })), scores: finalScores.map(a => ({ area: a.name, score: a.score })), topArea: finalScores[0].name, topScore: finalScores[0].score, completedAt: serverTimestamp(), completedAtClient: new Date().toISOString() };
   try { await setDoc(doc(db, 'vocationalResults', currentUser.uid), result); toast('Guardado correctamente.'); } catch (e) { toast('Error al guardar.'); }
 }
-$('restartQuiz').addEventListener('click', async () => { answers = Array(80).fill(null); current = 0; await clearProgress(); renderQuestion(); showView('quizView'); });
+
+$('restartQuiz').addEventListener('click', async () => { 
+  answers = Array(80).fill(null); 
+  current = 0; 
+  await clearProgress(); 
+  renderQuestion(); 
+  showView('quizView'); 
+  await showResumeBanner();
+});
 
 $('startPersonality').addEventListener('click', () => { personalityAnswers = Array(20).fill(null); current = 0; renderPersonality(); showView('personalityView'); });
-$('backPersonality').addEventListener('click', () => { saveLocalProgress(); showView('studentView'); });
+$('backPersonality').addEventListener('click', async () => { saveLocalProgress(); showView('studentView'); await showResumeBanner(); });
 
 function renderPersonality() {
   const q = PERSONALITY[current];
@@ -281,9 +317,19 @@ async function finishPersonality() {
   if (personalityChart) personalityChart.destroy();
   personalityChart = new Chart($('personalityChart'), { type: 'radar', data: { labels: personalityScores.map(x => x.name), datasets: [{ label: 'Preferencias', data: personalityScores.map(x => x.score), backgroundColor: 'rgba(21,153,71,.18)', borderColor: '#159947', pointBackgroundColor: '#159947' }] }, options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 20, ticks: { stepSize: 5 } } }, plugins: { legend: { display: false } } } });
   showView('personalityResultView');
-  try { await setDoc(doc(db, 'personalityResults', currentUser.uid), { uid: currentUser.uid, studentName: currentUser.displayName || '', email: currentUser.email || '', parallel: currentParallel || '', answers: personalityAnswers, traits: personalityScores.map(({ key, name, score, max }) => ({ key, name, score, max })), topTrait: personalityScores[0].name, completedAt: serverTimestamp(), completedAtClient: new Date().toISOString() }); toast('Reflexión guardada.'); } catch (e) {}
+  try { 
+    await setDoc(doc(db, 'personalityResults', currentUser.uid), { uid: currentUser.uid, studentName: currentUser.displayName || '', email: currentUser.email || '', parallel: currentParallel || '', answers: personalityAnswers, traits: personalityScores.map(({ key, name, score, max }) => ({ key, name, score, max })), topTrait: personalityScores[0].name, completedAt: serverTimestamp(), completedAtClient: new Date().toISOString() }); 
+    toast('Reflexión guardada.'); 
+  } catch (e) {}
+  
+  await updatePreviousResultsPanel();
+  await showResumeBanner(); // 👈 Actualizamos banner al terminar
 }
-$('backFromPersonalityResult').addEventListener('click', () => showView('studentView'));
+
+$('backFromPersonalityResult').addEventListener('click', async () => { 
+  showView('studentView'); 
+  await showResumeBanner(); 
+});
 
 function pdfHeader(pdf, title) {
   pdf.setFillColor(8, 47, 73); pdf.rect(0, 0, 210, 37, 'F'); pdf.setTextColor(255, 255, 255);
@@ -526,7 +572,7 @@ function renderAdminTable() {
 
 function updateDeleteBtn() {
   const btn = $('deleteSelectedBtn');
-  if (selectedStudents.size > 0) { btn.style.display = 'inline-block'; btn.textContent = `🗑️ Eliminar seleccionados (${selectedStudents.size})`; }
+  if (selectedStudents.size > 0) { btn.style.display = 'inline-block'; btn.textContent = `🗑️ Eliminar seleccionados (${selectedStudents.size})`; } 
   else { btn.style.display = 'none'; }
   const allChk = $('selectAllCheckbox');
   if (allChk) {
@@ -599,9 +645,6 @@ $('exportAdminPdf').addEventListener('click', () => {
   } catch(e){console.error(e);toast('No se pudo generar el PDF institucional.');}
 });
 
-/* ============================================================
-   NUEVO: Panel de resultados anteriores + Vista de videos FIP
-   ============================================================ */
 async function checkSavedStudentResults() {
   if (!currentUser) return false;
   try {
@@ -609,6 +652,17 @@ async function checkSavedStudentResults() {
     return snap.exists();
   } catch (e) {
     console.warn('No se pudo verificar resultados guardados:', e);
+    return false;
+  }
+}
+
+// 👇 NUEVO: Verifica si el estudiante ya completó el test de personalidad
+async function checkSavedPersonalityResults() {
+  if (!currentUser) return false;
+  try {
+    const snap = await getDoc(doc(db, 'personalityResults', currentUser.uid));
+    return snap.exists();
+  } catch (e) {
     return false;
   }
 }
@@ -628,7 +682,6 @@ async function showPreviousResults() {
     if (!snap.exists()) { toast('No se encontraron resultados guardados.'); return; }
     const data = snap.data();
 
-    // Reconstruir finalScores desde Firestore + info de AREAS
     if (Array.isArray(data.scores) && data.scores.length) {
       finalScores = data.scores
         .map(s => {
@@ -639,7 +692,6 @@ async function showPreviousResults() {
         .sort((a, b) => b.score - a.score);
     }
 
-    // Reconstruir respuestas
     if (Array.isArray(data.answers)) {
       answers = Array(80).fill(null);
       data.answers.forEach(a => {
@@ -691,15 +743,14 @@ function showFipVideos() {
   showView('fipVideosView');
 }
 
-// Listeners de los nuevos botones
 $('viewPreviousResults')?.addEventListener('click', showPreviousResults);
 $('viewFipVideos')?.addEventListener('click', showFipVideos);
 $('viewFipVideosFromResult')?.addEventListener('click', showFipVideos);
-$('backFromFipVideos')?.addEventListener('click', () => {
+$('backFromFipVideos')?.addEventListener('click', async () => {
   showView('studentView');
-  updatePreviousResultsPanel();
+  await updatePreviousResultsPanel();
+  await showResumeBanner();
 });
 
-/* ===== Init ===== */
 $('year').textContent = new Date().getFullYear();
 setMode('login');
