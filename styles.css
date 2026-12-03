@@ -132,29 +132,112 @@ main{max-width:1160px;margin:34px auto;padding:0 22px;min-height:75vh;}
 .panel{margin:20px 0;}
 .chart-wrap{height:300px;position:relative;}
 
-/* FIPs */
-.fip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
-.fip-card{
-  background:#f5f8fc;border:1px solid var(--line);padding:17px;border-radius:14px;
-  display:flex;flex-direction:column;gap:10px;
-}
-.fip-card p{font-size:12px;}
-.fip-icon{font-size:25px;}
-.fip-video{
-  position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;
-}
-.fip-video iframe{width:100%;height:100%;border:0;}
-.fip-actions{display:flex;justify-content:flex-end;}
-.fip-actions .btn-secondary{
-  text-decoration:none;font-size:12px;padding:9px 14px;display:inline-block;
+/* ===== FIPs (Tarjetas mejoradas y alineadas) ===== */
+.fip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 20px;
+  align-items: stretch; /* Obliga a que todas las tarjetas tengan la misma altura */
 }
 
-.video-wrap{
-  position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;
+.fip-card {
+  background: #ffffff; /* Fondo blanco para un look más limpio */
+  border: 1px solid var(--line);
+  padding: 20px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-shadow: 0 4px 15px rgba(8, 47, 73, 0.04);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
-.video-wrap iframe{width:100%;height:100%;border:0;}
 
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0;}
+.fip-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 25px rgba(8, 47, 73, 0.08);
+}
+
+.fip-icon {
+  font-size: 32px;
+  margin-bottom: 10px;
+  line-height: 1;
+}
+
+.fip-card h3 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: var(--navy);
+  margin: 0 0 8px 0;
+  /* Obliga al título a ocupar el espacio de 2 líneas. 
+     Así los que son de 1 línea no desalinean los videos */
+  min-height: 2.6em; 
+  display: flex;
+  align-items: center;
+}
+
+.fip-card p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 16px 0;
+  /* 🪄 EL TRUCO MÁGICO: Esta propiedad empuja el video hacia el fondo 
+     rellenando el espacio sobrante, alineando todos los videos */
+  flex-grow: 1; 
+  /* Evita que textos muy largos hagan las tarjetas gigantes */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+.fip-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.fip-video iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.fip-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.fip-actions .btn-secondary {
+  text-decoration: none;
+  font-size: 13px;
+  padding: 10px 16px;
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-weight: 600;
+  border-radius: 10px;
+  background: #eaf0f6;
+  color: var(--navy);
+  transition: background 0.2s;
+  box-sizing: border-box;
+}
+
+.fip-actions .btn-secondary:hover {
+  background: #dde6ef;
+}
+
+/* Opcional: Ocultar o estilizar la etiqueta "OPCIÓN PARA EXPLORAR" */
+.fip-card .pill {
+  margin-top: 12px;
+  align-self: center;
+  text-align: center;
+}
 
 /* ===== Admin ===== */
 .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0;}
