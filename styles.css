@@ -558,37 +558,42 @@ footer{text-align:center;padding:25px;color:#8092a2;font-size:11px;}
 }
 
 /* ===== Video General a pantalla completa (dentro del panel) ===== */
-/* ===== Video General: Estilo Cine (Reducido al 50%) ===== */
-.panel-video {
-  padding: 0;
-  background: #0b1120;
-  border-radius: 14px; /* Bordes un poco más cerrados por el tamaño */
+/* ===== Video General: Reducido, Centrado y Proporcional ===== */
+.panel.panel-video {
+  max-width: 500px; /* 👈 Aquí reducimos el DIV (puedes cambiarlo a 450px si lo quieres más pequeño) */
+  width: 100%;
+  margin: 30px auto; /* El 'auto' lo mantiene centrado en la pantalla */
+  padding: 0; /* Quita el padding blanco por defecto del panel */
+  background: #0b1120; /* Fondo oscuro */
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
   border: 1px solid #1e293b;
-  margin: 30px auto; /* 'auto' lo centra en la pantalla */
-  width: 50%; /* 👈 AQUÍ ESTÁ LA REDUCCIÓN AL 50% */
+  display: block;
 }
 
-.panel-video h2 {
+/* Título más compacto acorde al nuevo tamaño */
+.panel.panel-video h2 {
   padding: 14px 16px;
   margin: 0;
-  background: transparent;
+  font-size: 1.05rem;
   color: white;
-  font-size: 1.1rem; /* Título reducido proporcionalmente */
   text-align: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.panel-video .video-wrap {
+/* El contenedor del video se adapta al tamaño del DIV */
+.panel.panel-video .video-wrap {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #000;
+  aspect-ratio: 16 / 9; /* Proporción perfecta, ni achatado ni alargado */
   position: relative;
+  background: #000;
+  border-radius: 0;
+  margin: 0;
 }
 
-/* Obliga al video a llenar el espacio sin deformarse */
-.panel-video .video-wrap iframe {
+/* Obliga al video de YouTube a llenar el DIV exactamente */
+.panel.panel-video .video-wrap iframe {
   position: absolute;
   top: 0;
   left: 0;
@@ -597,22 +602,15 @@ footer{text-align:center;padding:25px;color:#8092a2;font-size:11px;}
   border: 0;
 }
 
-/* Ajuste para tablets: ocupa un poco más de espacio (75%) */
-@media (max-width: 900px) {
-  .panel-video {
-    width: 75%;
-  }
-}
-
-/* Ajuste para celulares: vuelve a ocupar el 100% del ancho */
-@media (max-width: 768px) {
-  .panel-video {
-    width: 100%;
+/* En celulares, el DIV vuelve a ocupar el 100% del ancho para que se vea bien */
+@media (max-width: 600px) {
+  .panel.panel-video {
+    max-width: 100%;
     margin: 20px auto;
     border-radius: 12px;
   }
-  .panel-video h2 { 
-    font-size: 1rem; 
+  .panel.panel-video h2 {
+    font-size: 1rem;
     padding: 12px;
   }
 }
