@@ -31,10 +31,10 @@ let studentHasSavedResults = false;
 
 const fipInfo = {
   'Informática': { icon: '💻', desc: 'Tecnología, programación, sistemas, soporte y creación digital.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/watch?v=ViG2dDvz0lo' },
-  'Contabilidad y Administración': { icon: '📒', desc: 'Registro contable, administración de recursos y análisis financiero.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.facebook.com/share/v/18MFpS25yc/' },
-  'Comercialización y Ventas': { icon: '🛍️', desc: 'Mercados, promoción, emprendimiento y relación con clientes.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.facebook.com/share/v/1H6Aprk9cC/' },
+  'Contabilidad y Administración': { icon: '📒', desc: 'Registro contable, administración de recursos y análisis financiero.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/watch?v=ugxCocs75zE' },
+  'Comercialización y Ventas': { icon: '🛍️', desc: 'Mercados, promoción, emprendimiento y relación con clientes.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/watch?v=Jx8wxSpb0-s' },
   'Gestión Administrativa y Logística': { icon: '📦', desc: 'Planificación, cadena de suministro y administración de operaciones.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/watch?v=rENNGAnzMBk' },
-  'Gestión Financiera y Contable': { icon: '💹', desc: 'Finanzas, auditoría, presupuestos y control contable.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/embed/QzIVM0jOmD8' },
+  'Gestión Financiera y Contable': { icon: '💹', desc: 'Finanzas, auditoría, presupuestos y control contable.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/watch?v=fUYDODrjj28' },
   'Soporte Informático': { icon: '🖥️', desc: 'Mantenimiento de equipos, redes y asistencia técnica.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/watch?v=EdwDxBJtBwA' },
   'Gestión Turística': { icon: '🧭', desc: 'Turismo, orientación al visitante y experiencias locales.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/watch?v=QK1AGrnAfXk' },
   'Ventas e Información Turística': { icon: '🧭', desc: 'Turismo, orientación al visitante, comunicación y experiencias locales.', url: 'https://pgrado299.github.io/pagina-web-provincia/', video: 'https://www.youtube.com/watch?v=aPbmGrvQaHI&t=3s' },
